@@ -1,7 +1,7 @@
 import AppKit
 import SwiftUI
 
-final class PinnPanel {
+final class PinnPanel: NSObject, NSWindowDelegate {
 
     static let overlayOpacity: CGFloat = 0.2
 
@@ -53,7 +53,7 @@ final class PinnPanel {
 
     // MARK: - Init
 
-    init() {
+    override init() {
         let defaultFrame = NSRect(x: 200, y: 200, width: 300, height: 400)
 
         let panel = NSPanel(
@@ -82,10 +82,21 @@ final class PinnPanel {
 
         self.panel = panel
 
+        super.init()
+
+        panel.delegate = self
+
         let colors = Self.noteColors(for: colorName)
 
         setupContent(colors: colors)
         setupTitlebarControls(pinned: pinned, colorName: colorName)
+    }
+
+    // MARK: - NSWindowDelegate
+
+    func windowWillClose(_ notification: Notification) {
+        flushSave()
+        NSApp.terminate(nil)
     }
 
     // MARK: - Content Setup
@@ -309,9 +320,10 @@ struct TitlebarView: View {
                 Circle()
                     .fill(Self.swiftUIColor(for: color))
                     .frame(width: 11, height: 11)
+                    .padding(1.5)
                     .overlay(
                         Circle()
-                            .strokeBorder(color == colorName ? Color.primary.opacity(0.6) : Color.clear, lineWidth: 1.5)
+                            .stroke(color == colorName ? Color.primary.opacity(0.45) : Color.clear, lineWidth: 1)
                     )
                     .contentShape(Circle())
                     .onTapGesture { onSetColor(color) }

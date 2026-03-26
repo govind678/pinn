@@ -68,6 +68,17 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private var pinnPanel: PinnPanel!
 
     func applicationDidFinishLaunching(_ notification: Notification) {
+        // Ensure only one instance runs
+        let runningApps = NSRunningApplication.runningApplications(withBundleIdentifier: Bundle.main.bundleIdentifier!)
+        if runningApps.count > 1 {
+            // Another instance is already running — activate it and quit this one
+            for app in runningApps where app != NSRunningApplication.current {
+                app.activate()
+            }
+            NSApp.terminate(nil)
+            return
+        }
+
         AppDelegate.shared = self
 
         NotePersistence.ensureContainer()
@@ -95,7 +106,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     }
 
     func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool {
-        return true
+        return false
     }
 
     // MARK: - Actions
