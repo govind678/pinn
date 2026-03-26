@@ -8,6 +8,7 @@
 
 /* Begin PBXFileReference section */
 		188E86F92F75D3FC005F8965 /* Pinn.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Pinn.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		188E870D2F75D4B3005F8965 /* SPEC.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = SPEC.md; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
@@ -32,6 +33,7 @@
 		188E86F02F75D3FC005F8965 = {
 			isa = PBXGroup;
 			children = (
+				188E870D2F75D4B3005F8965 /* SPEC.md */,
 				188E86FB2F75D3FC005F8965 /* Pinn */,
 				188E86FA2F75D3FC005F8965 /* Products */,
 			);
