@@ -3,7 +3,7 @@ import AppKit
 
 // MARK: - Custom NSTextView subclass
 
-final class PinnTextView: NSTextView {
+final class PynnieTextView: NSTextView {
 
     var onTextChange: (() -> Void)?
 
@@ -105,7 +105,7 @@ struct NoteView: NSViewRepresentable {
     let onTextChange: () -> Void
 
     final class Coordinator: NSObject {
-        var textView: PinnTextView?
+        var textView: PynnieTextView?
     }
 
     func makeCoordinator() -> Coordinator {
@@ -119,7 +119,7 @@ struct NoteView: NSViewRepresentable {
         scrollView.autohidesScrollers = true
         scrollView.drawsBackground = false
 
-        let textView = PinnTextView()
+        let textView = PynnieTextView()
         textView.isRichText = true
         textView.isEditable = true
         textView.isSelectable = true

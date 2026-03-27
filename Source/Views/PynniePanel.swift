@@ -1,7 +1,7 @@
 import AppKit
 import SwiftUI
 
-final class PinnPanel: NSObject, NSWindowDelegate {
+final class PynniePanel: NSObject, NSWindowDelegate {
 
     static let overlayOpacity: CGFloat = 0.2
 
@@ -67,7 +67,7 @@ final class PinnPanel: NSObject, NSWindowDelegate {
         let pinned = UserDefaults.standard.bool(forKey: "pinned")
         let colorName = UserDefaults.standard.string(forKey: "color") ?? "yellow"
 
-        panel.setFrameAutosaveName("PinnNote")
+        panel.setFrameAutosaveName("PynnieNote")
         panel.isFloatingPanel = pinned
         panel.hidesOnDeactivate = false
         panel.level = pinned ? .floating : .normal

@@ -2,7 +2,7 @@ import SwiftUI
 import AppKit
 
 @main
-struct PinnApp: App {
+struct PynnieApp: App {
 
     @NSApplicationDelegateAdaptor(AppDelegate.self) var appDelegate
 
@@ -21,12 +21,12 @@ struct PinnApp: App {
             CommandGroup(after: .pasteboard) {
                 Divider()
                 Button("Bold") {
-                    NSApp.sendAction(#selector(PinnTextView.toggleBold(_:)), to: nil, from: nil)
+                    NSApp.sendAction(#selector(PynnieTextView.toggleBold(_:)), to: nil, from: nil)
                 }
                 .keyboardShortcut("b", modifiers: .command)
 
                 Button("Italic") {
-                    NSApp.sendAction(#selector(PinnTextView.toggleItalic(_:)), to: nil, from: nil)
+                    NSApp.sendAction(#selector(PynnieTextView.toggleItalic(_:)), to: nil, from: nil)
                 }
                 .keyboardShortcut("i", modifiers: .command)
 
@@ -65,7 +65,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     static weak var shared: AppDelegate?
 
-    private var pinnPanel: PinnPanel!
+    private var pynniePanel: PynniePanel!
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         // Ensure only one instance runs
@@ -83,8 +83,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
         NotePersistence.ensureContainer()
 
-        pinnPanel = PinnPanel()
-        pinnPanel.show()
+        pynniePanel = PynniePanel()
+        pynniePanel.show()
 
         // Observe appearance changes for color updates
         DistributedNotificationCenter.default().addObserver(
@@ -96,12 +96,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     }
 
     func applicationShouldTerminate(_ sender: NSApplication) -> NSApplication.TerminateReply {
-        pinnPanel?.flushSave()
+        pynniePanel?.flushSave()
         return .terminateNow
     }
 
     func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows flag: Bool) -> Bool {
-        pinnPanel?.show()
+        pynniePanel?.show()
         return true
     }
 
@@ -113,15 +113,15 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     func togglePin() {
         let current = UserDefaults.standard.bool(forKey: "pinned")
-        pinnPanel?.setPinned(!current)
+        pynniePanel?.setPinned(!current)
     }
 
     func setColor(_ color: String) {
-        pinnPanel?.setColor(color)
+        pynniePanel?.setColor(color)
     }
 
     @objc private func appearanceChanged() {
         let colorName = UserDefaults.standard.string(forKey: "color") ?? "yellow"
-        pinnPanel?.setColor(colorName)
+        pynniePanel?.setColor(colorName)
     }
 }

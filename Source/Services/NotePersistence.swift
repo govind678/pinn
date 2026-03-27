@@ -4,7 +4,7 @@ struct NotePersistence {
 
     private static var noteURL: URL {
         let appSupport = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask).first!
-        return appSupport.appendingPathComponent("Pinn/note.rtfd")
+        return appSupport.appendingPathComponent("Pynnie/note.rtfd")
     }
 
     private static var containerURL: URL {

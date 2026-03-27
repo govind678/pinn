@@ -7,14 +7,14 @@
 	objects = {
 
 /* Begin PBXFileReference section */
-		188E86F92F75D3FC005F8965 /* Pinn.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Pinn.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		188E86F92F75D3FC005F8965 /* Pynnie.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Pynnie.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		188E870D2F75D4B3005F8965 /* SPEC.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = SPEC.md; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
-		188E86FB2F75D3FC005F8965 /* Pinn */ = {
+		188E86FB2F75D3FC005F8965 /* Source */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
-			path = Pinn;
+			path = Source;
 			sourceTree = "<group>";
 		};
 /* End PBXFileSystemSynchronizedRootGroup section */
@@ -34,7 +34,7 @@
 			isa = PBXGroup;
 			children = (
 				188E870D2F75D4B3005F8965 /* SPEC.md */,
-				188E86FB2F75D3FC005F8965 /* Pinn */,
+				188E86FB2F75D3FC005F8965 /* Source */,
 				188E86FA2F75D3FC005F8965 /* Products */,
 			);
 			sourceTree = "<group>";
@@ -42,7 +42,7 @@
 		188E86FA2F75D3FC005F8965 /* Products */ = {
 			isa = PBXGroup;
 			children = (
-				188E86F92F75D3FC005F8965 /* Pinn.app */,
+				188E86F92F75D3FC005F8965 /* Pynnie.app */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -50,9 +50,9 @@
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
-		188E86F82F75D3FC005F8965 /* Pinn */ = {
+		188E86F82F75D3FC005F8965 /* Pynnie */ = {
 			isa = PBXNativeTarget;
-			buildConfigurationList = 188E87042F75D3FE005F8965 /* Build configuration list for PBXNativeTarget "Pinn" */;
+			buildConfigurationList = 188E87042F75D3FE005F8965 /* Build configuration list for PBXNativeTarget "Pynnie" */;
 			buildPhases = (
 				188E86F52F75D3FC005F8965 /* Sources */,
 				188E86F62F75D3FC005F8965 /* Frameworks */,
@@ -63,13 +63,13 @@
 			dependencies = (
 			);
 			fileSystemSynchronizedGroups = (
-				188E86FB2F75D3FC005F8965 /* Pinn */,
+				188E86FB2F75D3FC005F8965 /* Source */,
 			);
-			name = Pinn;
+			name = Pynnie;
 			packageProductDependencies = (
 			);
 			productName = Pinn;
-			productReference = 188E86F92F75D3FC005F8965 /* Pinn.app */;
+			productReference = 188E86F92F75D3FC005F8965 /* Pynnie.app */;
 			productType = "com.apple.product-type.application";
 		};
 /* End PBXNativeTarget section */
@@ -87,7 +87,7 @@
 					};
 				};
 			};
-			buildConfigurationList = 188E86F42F75D3FC005F8965 /* Build configuration list for PBXProject "Pinn" */;
+			buildConfigurationList = 188E86F42F75D3FC005F8965 /* Build configuration list for PBXProject "Pynnie" */;
 			developmentRegion = en;
 			hasScannedForEncodings = 0;
 			knownRegions = (
@@ -101,7 +101,7 @@
 			projectDirPath = "";
 			projectRoot = "";
 			targets = (
-				188E86F82F75D3FC005F8965 /* Pinn */,
+				188E86F82F75D3FC005F8965 /* Pynnie */,
 			);
 		};
 /* End PBXProject section */
@@ -252,22 +252,25 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				ASSETCATALOG_COMPILER_INCLUDE_ALL_APPICON_ASSETS = YES;
 				CODE_SIGN_STYLE = Automatic;
 				COMBINE_HIDPI_IMAGES = YES;
-				CURRENT_PROJECT_VERSION = 1;
+				CURRENT_PROJECT_VERSION = 9;
 				DEVELOPMENT_TEAM = 47DTSY372W;
 				ENABLE_APP_SANDBOX = YES;
 				ENABLE_HARDENED_RUNTIME = YES;
 				ENABLE_PREVIEWS = YES;
 				ENABLE_USER_SELECTED_FILES = readonly;
 				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_CFBundleDisplayName = Pynnie;
+				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.productivity";
 				INFOPLIST_KEY_NSHumanReadableCopyright = "";
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/../Frameworks",
 				);
 				MARKETING_VERSION = 1.0;
-				PRODUCT_BUNDLE_IDENTIFIER = com.banana.Pinn;
+				PRODUCT_BUNDLE_IDENTIFIER = com.banana.pynnie;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				REGISTER_APP_GROUPS = YES;
 				STRING_CATALOG_GENERATE_SYMBOLS = YES;
@@ -284,22 +287,25 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				ASSETCATALOG_COMPILER_INCLUDE_ALL_APPICON_ASSETS = YES;
 				CODE_SIGN_STYLE = Automatic;
 				COMBINE_HIDPI_IMAGES = YES;
-				CURRENT_PROJECT_VERSION = 1;
+				CURRENT_PROJECT_VERSION = 9;
 				DEVELOPMENT_TEAM = 47DTSY372W;
 				ENABLE_APP_SANDBOX = YES;
 				ENABLE_HARDENED_RUNTIME = YES;
 				ENABLE_PREVIEWS = YES;
 				ENABLE_USER_SELECTED_FILES = readonly;
 				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_CFBundleDisplayName = Pynnie;
+				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.productivity";
 				INFOPLIST_KEY_NSHumanReadableCopyright = "";
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/../Frameworks",
 				);
 				MARKETING_VERSION = 1.0;
-				PRODUCT_BUNDLE_IDENTIFIER = com.banana.Pinn;
+				PRODUCT_BUNDLE_IDENTIFIER = com.banana.pynnie;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				REGISTER_APP_GROUPS = YES;
 				STRING_CATALOG_GENERATE_SYMBOLS = YES;
@@ -314,7 +320,7 @@
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
-		188E86F42F75D3FC005F8965 /* Build configuration list for PBXProject "Pinn" */ = {
+		188E86F42F75D3FC005F8965 /* Build configuration list for PBXProject "Pynnie" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
 				188E87022F75D3FE005F8965 /* Debug */,
@@ -323,7 +329,7 @@
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
 		};
-		188E87042F75D3FE005F8965 /* Build configuration list for PBXNativeTarget "Pinn" */ = {
+		188E87042F75D3FE005F8965 /* Build configuration list for PBXNativeTarget "Pynnie" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
 				188E87052F75D3FE005F8965 /* Debug */,

@@ -1,6 +1,6 @@
-# Pinn — Technical Specification
+# Pynnie — Technical Specification
 
-> A single, pinnable rich text sticky note for macOS.
+> A single, Pynnieable rich text sticky note for macOS.
 
 ---
 
@@ -36,14 +36,14 @@ Three native mechanisms, no custom serialization:
 
 ### Note Content — RTFD
 
-Single file: `~/Library/Application Support/Pinn/note.rtfd`
+Single file: `~/Library/Application Support/Pynnie/note.rtfd`
 
-`NSTextView` reads/writes RTFD natively via `readRTFD(from:)` and `rtfd(from:documentAttributes:)`. RTFD is a directory bundle (flat file wrapper) — handles embedded attachments if ever needed, and `NSTextView` treats it identically to RTF. Create `~/Library/Application Support/Pinn/` on first launch if absent.
+`NSTextView` reads/writes RTFD natively via `readRTFD(from:)` and `rtfd(from:documentAttributes:)`. RTFD is a directory bundle (flat file wrapper) — handles embedded attachments if ever needed, and `NSTextView` treats it identically to RTF. Create `~/Library/Application Support/Pynnie/` on first launch if absent.
 
 ### Window Frame — NSWindow Frame Autosave
 
 ```swift
-panel.setFrameAutosaveName("PinnNote")
+panel.setFrameAutosaveName("PynnieNote")
 ```
 
 One line. macOS automatically persists and restores window position and size between launches. Stored invisibly in the app's preferences domain. Handles off-screen recovery automatically when display configuration changes.
@@ -87,11 +87,11 @@ System font at a fixed size (e.g., `.systemFont(ofSize: 14)`). No font picker. T
 ## 5. Architecture
 
 ```
-Pinn/
-├── PinnApp.swift              # @main, App lifecycle, menu commands
+Pynnie/
+├── PynnieApp.swift              # @main, App lifecycle, menu commands
 ├── Views/
 │   ├── NoteView.swift         # NSViewRepresentable wrapping NSTextView
-│   └── PinnPanel.swift        # NSPanel setup and floating logic
+│   └── PynniePanel.swift        # NSPanel setup and floating logic
 ├── Services/
 │   └── NotePersistence.swift  # Load/save RTFD content
 └── Resources/
@@ -109,15 +109,15 @@ Wraps `NSTextView` in a `NSScrollView`. Responsibilities:
 - Uses system font, fixed size
 - Background color set from note color
 
-**`PinnPanel`**
-Creates and configures `NSPanel` with `setFrameAutosaveName("PinnNote")`. Hosts `NoteView` via `NSHostingView`. Reads `pinned`/`color` from `UserDefaults`. Manages floating state.
+**`PynniePanel`**
+Creates and configures `NSPanel` with `setFrameAutosaveName("PynnieNote")`. Hosts `NoteView` via `NSHostingView`. Reads `Pynnieed`/`color` from `UserDefaults`. Manages floating state.
 
 **`NotePersistence`**
 Two functions:
 - `load() -> NSAttributedString` — read `note.rtfd` via `NSAttributedString(url:documentAttributes:)`
 - `save(_ content: NSAttributedString)` — write via `rtfd(from:documentAttributes:)` + `FileWrapper`
 
-No Models directory. No custom parser. Window frame is handled by AppKit. `pinned`/`color` are in `UserDefaults`.
+No Models directory. No custom parser. Window frame is handled by AppKit. `Pynnieed`/`color` are in `UserDefaults`.
 
 ---
 
@@ -133,9 +133,9 @@ let panel = NSPanel(
     backing: .buffered,
     defer: false
 )
-panel.isFloatingPanel = note.pinned
+panel.isFloatingPanel = note.Pynnieed
 panel.hidesOnDeactivate = false       // Don't hide when app loses focus
-panel.level = note.pinned ? .floating : .normal
+panel.level = note.Pynnieed ? .floating : .normal
 panel.isMovableByWindowBackground = true
 panel.titlebarAppearsTransparent = true
 panel.titleVisibility = .hidden
@@ -145,9 +145,9 @@ panel.collectionBehavior = .canJoinAllSpaces  // Visible across Spaces
 
 ### Pin Toggle
 
-1. Toggle `UserDefaults.standard.set(!pinned, forKey: "pinned")`
-2. Set `panel.level = pinned ? .floating : .normal`
-3. Set `panel.isFloatingPanel = pinned`
+1. Toggle `UserDefaults.standard.set(!Pynnieed, forKey: "Pynnieed")`
+2. Set `panel.level = Pynnieed ? .floating : .normal`
+3. Set `panel.isFloatingPanel = Pynnieed`
 
 ### Fullscreen Apps
 
@@ -162,14 +162,14 @@ Handled automatically by `setFrameAutosaveName`. macOS cascades the window to a 
 ## 7. Menu Structure
 
 ```
-Pinn
-├── About Pinn
+Pynnie
+├── About Pynnie
 ├── ─────────
-├── Hide Pinn                    (⌘H)
+├── Hide Pynnie                    (⌘H)
 ├── Hide Others                  (⌥⌘H)
 ├── Show All
 ├── ─────────
-└── Quit Pinn                    (⌘Q)
+└── Quit Pynnie                    (⌘Q)
 
 Edit
 ├── Undo                         (⌘Z)
@@ -233,13 +233,13 @@ All saving is automatic. No manual save action.
 ## 10. Lifecycle
 
 ### First Launch
-1. Create `~/Library/Application Support/Pinn/` if absent
+1. Create `~/Library/Application Support/Pynnie/` if absent
 2. Create default empty `note.rtfd`
 3. Open window at default position (frame autosave has nothing yet, so use defaults)
 
 ### Subsequent Launches
 1. `setFrameAutosaveName` restores window position/size automatically
-2. Read `pinned`/`color` from `UserDefaults`
+2. Read `Pynnieed`/`color` from `UserDefaults`
 3. Read `note.rtfd` → load attributed string into `NSTextView`
 
 ### Quit
@@ -254,13 +254,13 @@ All saving is automatic. No manual save action.
 Handled by `setFrameAutosaveName` — macOS recovers automatically.
 
 ### Corrupted or missing `note.rtfd`
-File missing, empty, or invalid → create fresh empty RTFD. Don't crash. `UserDefaults` keys missing → use defaults (`pinned: false`, `color: "yellow"`).
+File missing, empty, or invalid → create fresh empty RTFD. Don't crash. `UserDefaults` keys missing → use defaults (`Pynnieed: false`, `color: "yellow"`).
 
 ### Concurrent external edits
-Not handled. Pinn owns these files exclusively. Acceptable for a single-note app.
+Not handled. Pynnie owns these files exclusively. Acceptable for a single-note app.
 
 ### Paste from external sources
-Strip pasted content to system font. Override `paste(_:)` in `NSTextView` subclass: paste as normal, then enumerate the pasted range and replace all font attributes with `.systemFont(ofSize: 14)` while preserving bold/italic traits and underline. This keeps formatting intentional — only shortcuts applied within Pinn affect appearance.
+Strip pasted content to system font. Override `paste(_:)` in `NSTextView` subclass: paste as normal, then enumerate the pasted range and replace all font attributes with `.systemFont(ofSize: 14)` while preserving bold/italic traits and underline. This keeps formatting intentional — only shortcuts applied within Pynnie affect appearance.
 
 ### App Sandbox
 Target direct distribution (notarized DMG). No App Store sandbox restrictions.
