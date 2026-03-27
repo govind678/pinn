@@ -1,10 +1,10 @@
-# Pinnie
+# Pynnie
 
 A single, pinnable rich text sticky note for macOS. Like Stickies.app, but it doesn't disappear behind your windows.
 
 ## What it does
 
-Pinnie is one sticky note that can float above all other windows. Content is rich text with basic formatting, saved automatically.
+Pynnie is one sticky note that can float above all other windows. Content is rich text with basic formatting, saved automatically.
 
 ## Features
 
@@ -27,19 +27,19 @@ Pinnie is one sticky note that can float above all other windows. Content is ric
 ## Project structure
 
 ```
-Pinnie/
-├── PinnieApp.swift              # @main, AppDelegate, menu commands
+Pynnie/
+├── PynnieApp.swift              # @main, AppDelegate, menu commands
 ├── Views/
 │   ├── NoteView.swift           # NSViewRepresentable wrapping NSTextView
-│   └── PinniePanel.swift        # NSPanel setup, titlebar controls, color palette
+│   └── PynniePanel.swift        # NSPanel setup, titlebar controls, color palette
 ├── Services/
-│   └── NotePersistence.swift    # Load/save RTFD to ~/Library/Application Support/Pinnie/
+│   └── NotePersistence.swift    # Load/save RTFD to ~/Library/Application Support/Pynnie/
 └── Assets.xcassets/             # App icon
 ```
 
 ## Build
 
-Open `Pinnie.xcodeproj` in Xcode and build. No package dependencies to resolve.
+Open `Pynnie.xcodeproj` in Xcode and build. No package dependencies to resolve.
 
 ## License
 
