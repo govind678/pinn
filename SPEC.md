@@ -8,7 +8,7 @@
 
 **Problem:** macOS Stickies windows disappear behind the active application.
 
-**Solution:** One sticky note window with a toggle to pin it above all other windows. Content is rich text with basic formatting (bold, italic, underline, strikethrough). Persisted automatically.
+**Solution:** One sticky note window with a toggle to pin it above all other windows. Content is rich text with basic formatting (bold, italic, underline) and adjustable font size. Persisted automatically.
 
 **Non-goals:** Multiple notes, font selection, strikethrough, image embedding, cloud sync, file management (no Save, Save As, Open), collaboration, markdown.
 
@@ -50,16 +50,18 @@ One line. macOS automatically persists and restores window position and size bet
 
 ### App State — UserDefaults
 
-Two values:
+Three values:
 
 | Key        | Type   | Default  | Notes                                  |
 |------------|--------|----------|----------------------------------------|
 | `pinned`   | Bool   | false    | Whether window floats above all others |
 | `color`    | String | "yellow" | Note color theme identifier            |
+| `fontSize` | Double | 14       | Current font size in points (10–28)    |
 
 ```swift
 UserDefaults.standard.bool(forKey: "pinned")
 UserDefaults.standard.string(forKey: "color") ?? "yellow"
+UserDefaults.standard.double(forKey: "fontSize")  // 0 → default 14
 ```
 
 Read on launch, write immediately on change. No debouncing needed — `UserDefaults` batches writes internally.
@@ -68,19 +70,21 @@ Read on launch, write immediately on change. No debouncing needed — `UserDefau
 
 ## 4. Rich Text Editing
 
-`NSTextView` handles all formatting natively. No custom code needed for:
+Custom `PynnieTextView` subclass of `NSTextView` with `@objc` methods for formatting:
 
-| Shortcut | Action        | NSTextView Behavior                                     |
-|----------|---------------|---------------------------------------------------------|
-| ⌘B       | Bold          | `NSFontManager` toggles bold trait on selection         |
-| ⌘I       | Italic        | `NSFontManager` toggles italic trait on selection       |
-| ⌘U       | Underline     | Toggles `NSAttributedString.Key.underlineStyle`         |
+| Shortcut | Action              | Implementation                                          |
+|----------|---------------------|---------------------------------------------------------|
+| ⌘B       | Bold                | `NSFontManager` toggles bold trait on selection         |
+| ⌘I       | Italic              | `NSFontManager` toggles italic trait on selection       |
+| ⌘U       | Underline           | Toggles `NSAttributedString.Key.underlineStyle`         |
+| ⌘]       | Increase Font Size  | Increases all text by 1pt, persists to UserDefaults     |
+| ⌘[       | Decrease Font Size  | Decreases all text by 1pt, persists to UserDefaults     |
 
-All three are native `NSTextView` behavior. Zero custom formatting code.
+Bold, italic, and underline operate on the current selection (or typing attributes if no selection). Font size changes apply to all text globally.
 
 ### Font
 
-System font at a fixed size (e.g., `.systemFont(ofSize: 14)`). No font picker. The formatting shortcuts only toggle traits (bold/italic) and attributes (underline/strikethrough) on the system font.
+System font at a user-adjustable size (default 14pt, range 10–28pt). No font picker. The size is persisted via UserDefaults and restored on launch. Pasted content is normalized to the current font size.
 
 ---
 
@@ -100,24 +104,25 @@ Pynnie/
 
 ### Key Components
 
-**`NoteView` (NSViewRepresentable)**
-Wraps `NSTextView` in a `NSScrollView`. Responsibilities:
+**`NoteView` (NSViewRepresentable) + `PynnieTextView` (NSTextView subclass)**
+Wraps `PynnieTextView` in a `NSScrollView`. Responsibilities:
 - Display rich text content
 - Report text changes back to trigger auto-save
-- Strip pasted content to system font (override `paste(_:)`)
+- Strip pasted content to system font at current size (override `paste(_:)`)
+- Toggle bold, italic, underline via `@objc` methods (responder chain)
+- Increase/decrease font size globally with persistence
 - Configured with: `isRichText = true`, `isEditable = true`, `allowsUndo = true`
-- Uses system font, fixed size
-- Background color set from note color
+- Uses system font at user-adjustable size (default 14pt)
 
 **`PynniePanel`**
-Creates and configures `NSPanel` with `setFrameAutosaveName("PynnieNote")`. Hosts `NoteView` via `NSHostingView`. Reads `Pynnieed`/`color` from `UserDefaults`. Manages floating state.
+Creates and configures `NSPanel` with `setFrameAutosaveName("PynnieNote")`. Hosts `NoteView` via `NSHostingView`. Reads `pinned`/`color`/`fontSize` from `UserDefaults`. Manages floating state, color updates, and titlebar controls.
 
 **`NotePersistence`**
 Two functions:
 - `load() -> NSAttributedString` — read `note.rtfd` via `NSAttributedString(url:documentAttributes:)`
 - `save(_ content: NSAttributedString)` — write via `rtfd(from:documentAttributes:)` + `FileWrapper`
 
-No Models directory. No custom parser. Window frame is handled by AppKit. `Pynnieed`/`color` are in `UserDefaults`.
+No Models directory. No custom parser. Window frame is handled by AppKit. `pinned`/`color`/`fontSize` are in `UserDefaults`.
 
 ---
 
@@ -129,25 +134,25 @@ No Models directory. No custom parser. Window frame is handled by AppKit. `Pynni
 let panel = NSPanel(
     contentRect: frame,
     styleMask: [.titled, .closable, .resizable, .miniaturizable,
-                .nonactivatingPanel, .utilityWindow],
+                .utilityWindow, .fullSizeContentView],
     backing: .buffered,
     defer: false
 )
-panel.isFloatingPanel = note.Pynnieed
+panel.isFloatingPanel = pinned
 panel.hidesOnDeactivate = false       // Don't hide when app loses focus
-panel.level = note.Pynnieed ? .floating : .normal
+panel.level = pinned ? .floating : .normal
 panel.isMovableByWindowBackground = true
 panel.titlebarAppearsTransparent = true
 panel.titleVisibility = .hidden
-panel.backgroundColor = noteColor(note.color)
+panel.backgroundColor = .clear
 panel.collectionBehavior = .canJoinAllSpaces  // Visible across Spaces
 ```
 
 ### Pin Toggle
 
-1. Toggle `UserDefaults.standard.set(!Pynnieed, forKey: "Pynnieed")`
-2. Set `panel.level = Pynnieed ? .floating : .normal`
-3. Set `panel.isFloatingPanel = Pynnieed`
+1. Toggle `UserDefaults.standard.set(!pinned, forKey: "pinned")`
+2. Set `panel.level = pinned ? .floating : .normal`
+3. Set `panel.isFloatingPanel = pinned`
 
 ### Fullscreen Apps
 
@@ -179,15 +184,19 @@ Edit
 ├── Copy                         (⌘C)
 ├── Paste                        (⌘V)
 ├── Select All                   (⌘A)
+
+Format
+├── Bold                         (⌘B)
+├── Italic                       (⌘I)
+├── Underline                    (⌘U)
 ├── ─────────
-├── Bold                         (⌘B)      [native NSTextView]
-├── Italic                       (⌘I)      [native NSTextView]
-├── Underline                    (⌘U)      [native NSTextView]
+├── Increase Font Size           (⌘])
+├── Decrease Font Size           (⌘[)
 
 View
-├── 📌 Pin to Front              (⌘P)      [toggle, checkmark when active]
+├── Pin to Front / Unpin         (⌘P)      [icon: pin / pin.fill]
 ├── ─────────
-├── Color ►
+├── Color ►                                 [icon: paintpalette]
 │   ├── Yellow
 │   ├── Green
 │   ├── Blue
@@ -196,7 +205,7 @@ View
 │   └── Orange
 ```
 
-No File menu. No Window menu. No Format menu.
+No File menu. No Window menu. Menu items use SF Symbols for icons.
 
 ---
 
@@ -226,7 +235,7 @@ All saving is automatic. No manual save action.
 
 **Window frame:** Handled automatically by `setFrameAutosaveName`. No custom code.
 
-**Pin state & color:** Written to `UserDefaults` immediately on change. `UserDefaults` batches disk writes internally.
+**Pin state, color & font size:** Written to `UserDefaults` immediately on change. `UserDefaults` batches disk writes internally.
 
 ---
 
@@ -239,7 +248,7 @@ All saving is automatic. No manual save action.
 
 ### Subsequent Launches
 1. `setFrameAutosaveName` restores window position/size automatically
-2. Read `Pynnieed`/`color` from `UserDefaults`
+2. Read `pinned`/`color`/`fontSize` from `UserDefaults`
 3. Read `note.rtfd` → load attributed string into `NSTextView`
 
 ### Quit
@@ -254,13 +263,13 @@ All saving is automatic. No manual save action.
 Handled by `setFrameAutosaveName` — macOS recovers automatically.
 
 ### Corrupted or missing `note.rtfd`
-File missing, empty, or invalid → create fresh empty RTFD. Don't crash. `UserDefaults` keys missing → use defaults (`Pynnieed: false`, `color: "yellow"`).
+File missing, empty, or invalid → create fresh empty RTFD. Don't crash. `UserDefaults` keys missing → use defaults (`pinned: false`, `color: "yellow"`, `fontSize: 14`).
 
 ### Concurrent external edits
 Not handled. Pynnie owns these files exclusively. Acceptable for a single-note app.
 
 ### Paste from external sources
-Strip pasted content to system font. Override `paste(_:)` in `NSTextView` subclass: paste as normal, then enumerate the pasted range and replace all font attributes with `.systemFont(ofSize: 14)` while preserving bold/italic traits and underline. This keeps formatting intentional — only shortcuts applied within Pynnie affect appearance.
+Strip pasted content to system font at the current user-selected size. Override `paste(_:)` in `PynnieTextView`: paste as normal, then enumerate the full range and replace all font attributes with `.systemFont(ofSize: currentFontSize)` while preserving bold/italic traits. This keeps formatting intentional — only shortcuts applied within Pynnie affect appearance.
 
 ### App Sandbox
 Target direct distribution (notarized DMG). No App Store sandbox restrictions.

@@ -59,7 +59,7 @@ final class PynniePanel: NSObject, NSWindowDelegate {
         let panel = NSPanel(
             contentRect: defaultFrame,
             styleMask: [.titled, .closable, .resizable, .miniaturizable,
-                        .nonactivatingPanel, .utilityWindow, .fullSizeContentView],
+                        .utilityWindow, .fullSizeContentView],
             backing: .buffered,
             defer: false
         )
@@ -120,7 +120,6 @@ final class PynniePanel: NSObject, NSWindowDelegate {
 
         // NoteView (scroll view + text view)
         let noteView = NoteView(
-            backgroundColor: .clear,
             textColor: colors.text,
             onTextChange: { [weak self] in
                 self?.scheduleSave()

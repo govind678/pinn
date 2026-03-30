@@ -5,9 +5,11 @@ import AppKit
 struct PynnieApp: App {
 
     @NSApplicationDelegateAdaptor(AppDelegate.self) var appDelegate
+    @AppStorage("pinned") private var pinned = false
+    @AppStorage("color") private var currentColor = "yellow"
 
     var body: some Scene {
-        // Empty settings scene — we manage our own panel
+        // Empty settings scene — we manage our own panel via AppDelegate
         Settings {
             EmptyView()
         }
@@ -15,44 +17,69 @@ struct PynnieApp: App {
             // Remove default menus
             CommandGroup(replacing: .newItem) {}
             CommandGroup(replacing: .systemServices) {}
-            CommandGroup(replacing: .textFormatting) {}
+            // Disable the Settings menu item (Cmd+,)
+            CommandGroup(replacing: .appSettings) {}
 
-            // Edit menu: formatting commands
-            CommandGroup(after: .pasteboard) {
-                Divider()
-                Button("Bold") {
+            // Format menu: text styling and font size
+            CommandGroup(replacing: .textFormatting) {
+                Button {
                     NSApp.sendAction(#selector(PynnieTextView.toggleBold(_:)), to: nil, from: nil)
+                } label: {
+                    Label("Bold", systemImage: "bold")
                 }
                 .keyboardShortcut("b", modifiers: .command)
 
-                Button("Italic") {
+                Button {
                     NSApp.sendAction(#selector(PynnieTextView.toggleItalic(_:)), to: nil, from: nil)
+                } label: {
+                    Label("Italic", systemImage: "italic")
                 }
                 .keyboardShortcut("i", modifiers: .command)
 
-                Button("Underline") {
-                    NSApp.sendAction(#selector(NSText.underline(_:)), to: nil, from: nil)
+                Button {
+                    NSApp.sendAction(#selector(PynnieTextView.toggleUnderline(_:)), to: nil, from: nil)
+                } label: {
+                    Label("Underline", systemImage: "underline")
                 }
                 .keyboardShortcut("u", modifiers: .command)
+
+                Divider()
+
+                Button {
+                    NSApp.sendAction(#selector(PynnieTextView.increaseFontSize(_:)), to: nil, from: nil)
+                } label: {
+                    Label("Increase Font Size", systemImage: "textformat.size.larger")
+                }
+                .keyboardShortcut("]", modifiers: .command)
+
+                Button {
+                    NSApp.sendAction(#selector(PynnieTextView.decreaseFontSize(_:)), to: nil, from: nil)
+                } label: {
+                    Label("Decrease Font Size", systemImage: "textformat.size.smaller")
+                }
+                .keyboardShortcut("[", modifiers: .command)
             }
 
-            // View menu
-            CommandMenu("View") {
-                let pinned = UserDefaults.standard.bool(forKey: "pinned")
-                Button("\(pinned ? "✓ " : "")Pin to Front") {
+            // Replace the default View menu contents with our own
+            CommandGroup(replacing: .toolbar) {
+                Button {
                     AppDelegate.shared?.togglePin()
+                } label: {
+                    Label(pinned ? "Unpin from Front" : "Pin to Front",
+                          systemImage: pinned ? "pin.fill" : "pin")
                 }
                 .keyboardShortcut("p", modifiers: .command)
 
                 Divider()
 
-                let currentColor = UserDefaults.standard.string(forKey: "color") ?? "yellow"
-                Menu("Color") {
+                Menu {
                     ForEach(["yellow", "green", "blue", "pink", "purple", "orange"], id: \.self) { color in
                         Button("\(currentColor == color ? "✓ " : "")\(color.capitalized)") {
                             AppDelegate.shared?.setColor(color)
                         }
                     }
+                } label: {
+                    Label("Color", systemImage: "circle.hexagonpath")
                 }
             }
         }
